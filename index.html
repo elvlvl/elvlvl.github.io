@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Форма users_</title>
+  <style>
+    body {
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 16px;
+      font: 16px sans-serif;
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 8px 0 16px;
+      padding: 10px;
+    }
+    pre {
+      padding: 12px;
+      background: #f4f4f4;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+
+</head>
+<body>
+  <h1>Таблица users_</h1>
+
+  <button id="loadButton" type="button">Загрузить записи</button>
+
+  <form id="authForm">
+    <label for="email">Email (name)</label>
+    <input id="email" type="email" autocomplete="email" required>
+
+    <label for="password">Пароль</label>
+    <input
+      id="password"
+      type="password"
+      autocomplete="new-password"
+      minlength="2"
+      required
+    >
+
+    <button type="submit">Зарегистрироваться</button>
+  </form>
+
+  <button id="loginButton" type="button">Войти</button>
+
+  <pre id="output" aria-live="polite">Готово.</pre>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+
+    const SUPABASE_URL = "https://cflplejofwrybwzrfyjs.supabase.co";
+    // Вставь сюда свой anon/public key из Supabase → Project Settings → API
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_R2wgDfO-RZjr8heutcKL5g_P5YDD5wy";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const output = document.getElementById("output");
+    const authForm = document.getElementById("authForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    function show(value) {
+      output.textContent =
+        typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    }
+
+    // --- Регистрация: вставка новой записи в users_ ---
+    authForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const name = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!name || !password) {
+        show("Заполните email и пароль.");
+        return;
+      }
+
+      show("Добавление записи…");
+
+      try {
+        const { data, error } = await client
+          .from("users_")
+          .insert({ name, password })
+          .select("id, name, created_at")
+          .single();
+
+        if (error) throw error;
+
+        show({ ok: true, user: data });
+        authForm.reset();
+      } catch (error) {
+        show("Ошибка вставки: " + (error.message || String(error)));
+      }
+    });
+
+    // --- Вход: проверка name + password ---
+    document.getElementById("loginButton").addEventListener("click", async () => {
+      const name = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!name || !password) {
+        show("Заполните email и пароль.");
+        return;
+      }
+
+      show("Проверка учётных данных…");
+
+      try {
+        const { data, error } = await client
+          .from("users_")
+          .select("id, name, created_at")
+          .eq("name", name)
+          .eq("password", password)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          show("Пользователь не найден или пароль неверный.");
+          return;
+        }
+
+        show({ ok: true, message: "Вход выполнен", user: data });
+      } catch (error) {
+        show("Ошибка входа: " + (error.message || String(error)));
+      }
+    });
+
+    // --- Загрузка списка ---
+    document.getElementById("loadButton").addEventListener("click", async () => {
+      show("Загрузка записей…");
+
+      try {
+        const { data, error } = await client
+          .from("users_")
+          .select("id, name, created_at")
+          .order("created_at", { ascending: false })
+          .limit(100);
+
+        if (error) throw error;
+
+        show(data);
+      } catch (error) {
+        show("Ошибка чтения: " + (error.message || String(error)));
+      }
+    });
+  </script>
+
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+  import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAl8Rr7Ki9lUWPmNl25Rn436hbEYcozD0M",
+    authDomain: "elvlvlproject.firebaseapp.com",
+    databaseURL: "https://elvlvlproject-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "elvlvlproject",
+    storageBucket: "elvlvlproject.firebasestorage.app",
+    messagingSenderId: "780340348240",
+    appId: "1:780340348240:web:2cbd89062d4053d1275855",
+    measurementId: "G-CH7522SL18"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const database = getDatabase(app);
+
+  // Находим элементы формы Firebase
+  const firebaseForm = document.getElementById("firebaseForm");
+  const fbNameInput = document.getElementById("fb-name");
+  const fbEmailInput = document.getElementById("fb-email");
+
+  // Функция для добавления новой записи
+  async function addNewUser(username, email) {
+    try {
+      const usersRef = ref(database, 'users');
+      const newUserRef = push(usersRef);
+      
+      await set(newUserRef, {
+        username: username,
+        email: email,
+        timestamp: Date.now()
+      });
+      
+      alert("Успешно добавлено в Firebase!");
+    } catch (error) {
+      console.error("Ошибка добавления:", error);
+      alert("Ошибка записи. Убедитесь, что правила доступа базы данных разрешают запись.");
+    }
+  }
+
+  // Навешиваем слушатель на отправку формы
+  firebaseForm.addEventListener("submit", async (event) => {
+    event.preventDefault(); // Предотвращаем перезагрузку страницы
+
+    const name = fbNameInput.value.trim();
+    const email = fbEmailInput.value.trim();
+
+    if (name && email) {
+      await addNewUser(name, email);
+      firebaseForm.reset(); // Очищаем поля формы после успешной отправки
+    }
+  });
+</script>
+
+
+
+<div>
+  <input id="auth-email" type="email" placeholder="Email" required>
+  <input id="auth-password" type="password" placeholder="Пароль" required>
+
+  <button id="signup" type="button">Зарегистрироваться</button>
+  <button id="signin" type="button">Войти</button>
+  <button id="signout" type="button" hidden>Выйти</button>
+
+  <p id="auth-message"></p>
+</div>
+
+<script>
+  const emailInput1 = document.getElementById("auth-email");
+  const passwordInput1 = document.getElementById("auth-password");
+  const message = document.getElementById("auth-message");
+  const signOutButton = document.getElementById("signout");
+
+  function showSession(session) {
+    signOutButton.hidden = !session;
+  }
+
+  document.getElementById("signup").addEventListener("click", async () => {
+    const { data, error } = await client.auth.signUp({
+      email: emailInput1.value.trim(),
+      password: passwordInput1.value,
+    });
+
+    if (error) {
+      message.textContent = error.message;
+      return;
+    }
+
+    message.textContent = data.session
+      ? "Регистрация выполнена, вы вошли."
+      : "Аккаунт создан. Проверьте почту и подтвердите email.";
+  });
+
+  document.getElementById("signin").addEventListener("click", async () => {
+    const { error } = await client.auth.signInWithPassword({
+      email: emailInput1.value.trim(),
+      password: passwordInput1.value,
+    });
+
+    message.textContent = error ? error.message : "Вы вошли.";
+  });
+
+  signOutButton.addEventListener("click", async () => {
+    const { error } = await client.auth.signOut();
+    message.textContent = error ? error.message : "Вы вышли.";
+  });
+
+  client.auth.onAuthStateChange((_event, session) => {
+    showSession(session);
+  });
+
+  client.auth.getSession().then(({ data }) => {
+    showSession(data.session);
+  });
+</script>
+
+<hr>
+<h2>Добавление в Firebase Realtime Database</h2>
+<form id="firebaseForm">
+  <label for="fb-name">Имя пользователя</label>
+  <input id="fb-name" type="text" placeholder="Введите имя" required>
+
+  <label for="fb-email">Email</label>
+  <input id="fb-email" type="email" placeholder="example@mail.com" required>
+
+  <button type="submit">Добавить в Firebase</button>
+</form>
+
+</body>
+</html>
+
