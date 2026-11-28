@@ -161,6 +161,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
   import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
+  import { getAuth, signInWithPopup, GithubAuthProvider } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAl8Rr7Ki9lUWPmNl25Rn436hbEYcozD0M",
@@ -175,6 +176,7 @@
 
   const app = initializeApp(firebaseConfig);
   const database = getDatabase(app);
+  const auth = getAuth(app);
 
   // Находим элементы формы Firebase
   const firebaseForm = document.getElementById("firebaseForm");
@@ -212,6 +214,21 @@
       firebaseForm.reset(); // Очищаем поля формы после успешной отправки
     }
   });
+
+  // --- Вход через GitHub (Firebase) ---
+  document.getElementById("github-firebase-login").addEventListener("click", async () => {
+    const provider = new GithubAuthProvider();
+
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      console.log("Вход выполнен:", user.displayName, user.email);
+      alert(`Привет, ${user.displayName || user.email}! Вход через GitHub выполнен.`);
+    } catch (error) {
+      console.error("Ошибка входа через GitHub:", error);
+      alert("Ошибка входа: " + error.message);
+    }
+  });
 </script>
 
 
@@ -226,6 +243,9 @@
 
   <p id="auth-message"></p>
 </div>
+
+<!-- НОВАЯ КНОПКА ДЛЯ ВХОДА ЧЕРЕЗ GITHUB -->
+<button id="github-firebase-login" type="button">Войти через GitHub (Firebase)</button>
 
 <script>
   const emailInput1 = document.getElementById("auth-email");
@@ -290,4 +310,3 @@
 
 </body>
 </html>
-
