@@ -53,6 +53,7 @@
 
 
 <button id="github-supabase-login" type="button">Войти через GitHub (Supabase)</button>
+  <p id="github-user-info" style="font-weight: bold;"></p>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
 
@@ -169,6 +170,29 @@
         show("Ошибка входа через GitHub: " + error.message);
       }
     });
+    // --- Отображение пользователя GitHub ---
+async function updateGithubUser() {
+  const { data } = await client.auth.getSession();
+  const session = data.session;
+  const infoEl = document.getElementById("github-user-info");
+
+  if (session && session.user) {
+    const meta = session.user.user_metadata || {};
+    // GitHub кладёт имя в user_name или full_name
+    const name = meta.user_name || meta.full_name || meta.name || session.user.email;
+    infoEl.textContent = "Вы вошли как: " + name;
+  } else {
+    infoEl.textContent = "";
+  }
+}
+
+// Вызываем при загрузке страницы
+updateGithubUser();
+
+// И обновляем при каждом изменении авторизации (вход/выход)
+client.auth.onAuthStateChange(() => {
+  updateGithubUser();
+});
   </script>
 
 
