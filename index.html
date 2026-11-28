@@ -52,11 +52,11 @@
   <pre id="output" aria-live="polite">Готово.</pre>
 
 
+<button id="github-supabase-login" type="button">Войти через GitHub (Supabase)</button>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
 
     const SUPABASE_URL = "https://cflplejofwrybwzrfyjs.supabase.co";
-    // Вставь сюда свой anon/public key из Supabase → Project Settings → API
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_R2wgDfO-RZjr8heutcKL5g_P5YDD5wy";
 
     const client = window.supabase.createClient(
@@ -241,8 +241,6 @@
   <p id="auth-message"></p>
 </div>
 
-<!-- НОВАЯ КНОПКА ДЛЯ ВХОДА ЧЕРЕЗ GITHUB (SUPABASE) -->
-<button id="github-supabase-login" type="button">Войти через GitHub (Supabase)</button>
 
 <script>
   const emailInput1 = document.getElementById("auth-email");
