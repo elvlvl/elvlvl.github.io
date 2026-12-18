@@ -1,40 +1,48 @@
 name: Flutter Build Web and APK
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "master" ]
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./flutter_application
     steps:
       # 1. Клонируем код
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Устанавливаем Flutter (кеш включён для ускорения)
+      # 2. Устанавливаем Flutter
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      # 4. flutter create Web (результат появится в build/web)
-      - name: Build Web
-        run: flutter create .
-      # 3. Получаем зависимости
+
+      # 3. Создаём файлы платформы web (если их не было)
+      - name: Enable Web
+        run: flutter create . --platforms=web
+
+      # 4. Получаем зависимости
       - name: Install dependencies
         run: flutter pub get
 
-      # 4. Собираем Web (результат появится в build/web)
+      # 5. Собираем Web с правильным путём для GitHub Pages
       - name: Build Web
-        run: flutter build web
+        run: flutter build web --base-href "/flutter_application/build/web/"
+
+      # 6. Коммитим и пушим build/web обратно в репозиторий
       - name: Commit and Push build/web
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add build/web -f
           git commit -m "Auto-build: update build/web [skip ci]" || echo "No changes to commit"
-          git push 
+          git push
+
 
       # 6. Собираем APK (результат появится в build/app/outputs/flutter-apk/)
       #- name: Build APK
