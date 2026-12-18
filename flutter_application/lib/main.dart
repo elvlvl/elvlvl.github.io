@@ -69,32 +69,37 @@ class _CounterPageState extends State<CounterPage> {
     });
   }
 
-  Future<void> _setupPushNotifications() async {
-    FirebaseMessaging messaging = FirebaseMessaging.instance;
+    Future<void> _setupPushNotifications() async {
+    try {
+      FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-    // 1. Запрашиваем разрешение у браузера
-    NotificationSettings settings = await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-
-    if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-      String? token = await messaging.getToken(
-        vapidKey: "BNIEyNdbX2fXWocwwDwMZ815IcSWCuEh_iaBSNO17w_h3qYAWnPsZDxeufLxETYfl7VdjeY7Z26lo56D5zMaWeA",
+      NotificationSettings settings = await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
       );
 
+      if (settings.authorizationStatus == AuthorizationStatus.authorized) {
+        String? token = await messaging.getToken(
+          vapidKey: "BNIEyNdbX2fXWocwwDwMZ815IcSWCuEh_iaBSNO17w_h3qYAWnPsZDxeufLxETYfl7VdjeY7Z26lo56D5zMaWeA",
+        );
+
+        setState(() {
+          _token = token;
+          _fcmStatus = 'Разрешение получено!';
+        });
+      } else {
+        setState(() {
+          _fcmStatus = 'Пользователь отклонил уведомления';
+        });
+      }
+    } catch (e) {
       setState(() {
-        _token = token;
-        _fcmStatus = 'Разрешение получено!';
-      });
-      print('FCM Token: $token');
-    } else {
-      setState(() {
-        _fcmStatus = 'Пользователь отклонил уведомления';
+        _fcmStatus = 'Ошибка: $e';
       });
     }
   }
+
 
   void _incrementCounter() {
     setState(() {
