@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -50,10 +50,12 @@ class _CounterPageState extends State<CounterPage> {
   int _counter = 0;
   String _fcmStatus = 'Нажмите кнопку, чтобы разрешить уведомления';
   String? _token;
+  late Future<String> _statusFuture;
 
   @override
   void initState() {
     super.initState();
+    _statusFuture = _fetchGreeting();
     // Слушаем входящие сообщения, когда вкладка открыта
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       if (message.notification != null && mounted) {
@@ -67,6 +69,10 @@ class _CounterPageState extends State<CounterPage> {
         );
       }
     });
+  }
+  Future<String> _fetchGreeting() async {
+  await Future.delayed(const Duration(seconds: 2));
+  return 'Данные успешно загружены!';
   }
 
     Future<void> _setupPushNotifications() async {
@@ -120,6 +126,28 @@ class _CounterPageState extends State<CounterPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
+              FutureBuilder<String>(
+                future: _statusFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const CircularProgressIndicator();
+                  } else if (snapshot.hasError) {
+                    return Text('Ошибка: ${snapshot.error}');
+                  } else if (snapshot.hasData) {
+                    return Text(
+                      snapshot.data!,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.deepPurple,
+                      ),
+                    );
+                  }
+
+                  return const SizedBox.shrink();
+                },
+              ),
+              const SizedBox(height: 20),
               Text(
                 _fcmStatus,
                 textAlign: TextAlign.center,
